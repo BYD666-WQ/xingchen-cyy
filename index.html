@@ -12,15 +12,15 @@
 <div class="stubs" id="stubs"></div>
 <main>
   <section id="hero"></section>
-  <div class="sec"><h2>今日主推</h2><span>5 块短平快 · 只用往期数据算</span></div>
+  <div class="sec"><h2>今日推荐</h2><span>5 块短平快 · 只用往期数据算</span></div>
   <div id="main"></div>
-  <div class="sec" id="gallerySec"><h2>图库 · 玄机彩图</h2><span>6 张 · 自绘 SVG</span></div>
+  <div class="sec" id="gallerySec"><h2>图库入口</h2><span>3 张缩略图 › 查看全部</span></div>
   <div id="gallery"></div>
   <div class="sec" id="archiveSec"><h2>全年资料目录</h2><span>2026 · 按月索引</span></div>
   <div id="archive"></div>
-  <div class="sec" id="battleSec"><h2>战报 · 回填</h2><span>真实开奖回填 · 准 / 错</span></div>
+  <div class="sec" id="battleSec"><h2>开奖回填</h2><span>真实开奖回填 · 准 / 错</span></div>
   <div id="battle"></div>
-  <div class="sec" id="downloadsSec"><h2>资料下载</h2><span>9 个真实文件 · 页尾</span></div>
+  <div class="sec" id="downloadsSec"><h2>资料下载</h2><span>独立下载页 · 9 个真实文件</span></div>
   <div id="downloads"></div>
 </main>
 <div class="note" id="about"><b>彩应用 · 开奖资料站</b>　pm.789012.com<br>数据来源：789012.com 公开开奖数据（主站 → GitHub raw 双源兜底）· 只读不写入<br>每块按期记录：推荐只用该期之前的数据计算，开奖后回填并判准/错；开奖号码格式「正码 ×6 + 特码」<br>仅供查阅，不构成投注建议</div>
@@ -194,13 +194,21 @@
     ];
   }
 
+  /* 本站板块顺序（与 s03 不同，前 5 块=一肖一码/精准大小/三头中特/隔肖宫/三期必开宫） */
+  var ORDER = ["oneZodiac", "size", "heads", "u1", "u9", "parity", "killZodiac", "sixZodiac", "u2", "fourUnlike", "u5", "idiom", "u7", "killTable", "u3", "u8", "u4", "u6"];
+  function orderedDefs() {
+    var all = defsMain().concat(defsBattle()), map = {};
+    all.forEach(function (d) { map[d.id] = d; });
+    return ORDER.map(function (id) { return map[id]; }).filter(Boolean);
+  }
+
   function recRow(issue, name, text, actual, ok) {
     var res = actual ? (esc(actual.z) + esc(actual.c)) : "？00";
     var cls = ok === null ? "pend" : (ok ? "hit" : "miss");
     var label = ok === null ? "待开" : (ok ? "准" : "错");
-    var rowCls = ok === null ? "row pend" : (ok ? "row hit" : "row miss");
-    return '<div class="rec ' + rowCls + '">' +
-      '<div class="line"><span class="txt"><b class="i">' + esc(PM.shortIssue(issue)) + '期</b>:<span class="rn">' + name + '</span>【<b class="pick">' + esc(text) + '</b>】开:<span class="res">' + res + '</span></span><b class="badge ' + cls + '">' + label + '</b></div>' +
+    var itemCls = ok === null ? "pend" : (ok ? "hit" : "miss");
+    return '<div class="tl-item ' + itemCls + '">' +
+      '<div class="tl-line"><b class="t-issue">' + esc(PM.shortIssue(issue)) + '期</b><span class="t-name">' + name + '</span><span class="t-pick">【' + esc(text) + '】</span><span class="t-res">开:' + res + '</span><em class="badge ' + cls + '">' + label + '</em></div>' +
       '<div class="pickline">推荐：' + esc(text) + '；真实特码：' + (actual ? esc(actual.z) + esc(actual.c) : "？00 待开") + '</div></div>';
   }
   function recBlock(def, rows, nextIssue) {
@@ -213,7 +221,7 @@
       if (ok) hits++; else misses++;
       html += recRow(rows[i].issue, def.name, rec.text, a, ok);
     }
-    return '<section class="block" id="' + def.id + '"><div class="bh"><h3>' + def.name + '</h3><span>' + hits + '准' + misses + '错</span></div>' + html + '</section>';
+    return '<section class="block" id="' + def.id + '"><div class="bh"><span class="bic">' + def.name.charAt(0) + '</span><h3>' + def.name + '</h3><span>' + hits + '准' + misses + '错</span></div><div class="tl">' + html + '</div></section>';
   }
 
   /* 开奖号码统一格式：正码 ×6 + 特码（+ 号隔开） */
@@ -232,11 +240,11 @@
       '<text x="43" y="59" font-size="8" text-anchor="middle" font-weight="700" fill="#7c6b59">' + esc(wuxingName) + '</text></svg>';
   }
   function galleryHtml(g, ms) {
-    var zs = ZO.slice(0, 6); /* 4–6 张：取前 6 肖做玄机彩图 */
-    return '<div class="gal">' + zs.map(function (z) {
+    var zs = ZO.slice(0, 3); /* 首页只放入口：3 个缩略图 + 查看全部 */
+    return '<div class="gentry">' + zs.map(function (z) {
       var ns = zNums(z, ms), rep = ns.filter(function (x) { return g.nums.some(function (y) { return y.n === x.n; }); })[0] || ns[0];
       return '<div class="gcard">' + posterSvg(z, rep ? rep.c : "", rep ? rep.wuxing : "", z === g.special.z ? "#98322d" : "#7c6b59") + '<b>' + esc(z) + '</b><span>' + (rep ? esc(rep.c) + " · " + esc(rep.color) + "波" : "—") + '</span></div>';
-    }).join('') + '</div>';
+    }).join('') + '<a class="gmore" href="gallery.html"><b>图库</b><span>12 张 ›</span></a></div>';
   }
   function archiveHtml() {
     var months = [];
@@ -253,16 +261,16 @@
     var g = current(), game = activeGame();
     document.body.dataset.game = state.active;
     document.body.dataset.issue = g && g.issue != null ? String(g.issue) : "";
-    if (!g || !g.ready) return '<div class="ticket"><div class="th"><div><small>DRAW TICKET</small><b>—<em>期</em></b></div><p>数据读取中</p></div></div>';
+    if (!g || !g.ready) return '<div class="ticket"><div class="th"><div><small>本期开奖</small><b>—<em>期</em></b></div><p>数据读取中</p></div></div>';
     var sp = g.special || {};
     var balls = g.nums.slice(0, 6).map(function (x) { return '<div class="bw"><span class="b ' + col(x.color) + '">' + esc(x.c) + '</span><span class="z">' + esc(x.z) + '</span></div>'; }).join('') +
       '<span class="plus">+</span>' +
       '<div class="bw"><span class="b ' + col(sp.color) + ' special">' + esc(sp.c) + '</span><span class="z">' + esc(sp.z) + '</span></div>';
-    return '<section class="ticket"><div class="th"><div><small>DRAW TICKET / ' + esc(game.name) + '</small><b>' + esc(PM.shortIssue(g.issue)) + '<em>期</em></b></div>' +
+    return '<section class="ticket"><div class="th"><div><small>本期开奖 / ' + esc(game.name) + '</small><b>' + esc(PM.shortIssue(g.issue)) + '<em>期</em></b></div>' +
       '<p><b>' + esc(g.date ? PM.fmtDate(g.date) : "最新一期") + '</b>' + esc(g.time) + ' 已开奖</p></div>' +
       '<div class="balls">' + balls + '</div>' +
       '<div class="tf"><span>特码 <b>' + esc(sp.c) + ' · ' + esc(sp.z) + '</b></span><span>' + esc(sp.color) + '波 · ' + esc(sp.wuxing) + '行</span><span>NO. ' + esc(PM.shortIssue(g.issue)) + '-' + esc(sp.c) + '</span></div>' +
-      '</section><div class="cd"><div><small>NEXT TICKET / ' + esc(PM.shortIssue(g.nextIssue)) + '</small><b>下一期开奖倒计时 · ' + esc(g.time) + '</b></div><div class="t" id="cdTime">' + PM.fmtLeft(PM.nextDraw(g.time, g.days).getTime() - Date.now()) + '</div></div>';
+      '</section><div class="cd"><div><small>下期开奖 / ' + esc(PM.shortIssue(g.nextIssue)) + '</small><b>下一期开奖倒计时 · ' + esc(g.time) + '</b></div><div class="t" id="cdTime">' + PM.fmtLeft(PM.nextDraw(g.time, g.days).getTime() - Date.now()) + '</div></div>';
   }
   function historyHtml() {
     var rows = hist(16).map(function (r) {
@@ -321,14 +329,12 @@
     byId("hero").innerHTML = heroHtml();
     var g = current(), rows = g && g.ready ? hist(16) : [];
     if (g && g.ready) {
-      byId("main").innerHTML = defsMain().map(function (d) { return recBlock(d, rows, g.nextIssue); }).join('');
+      var ordered = orderedDefs();
+      byId("main").innerHTML = ordered.slice(0, 5).map(function (d) { return recBlock(d, rows, g.nextIssue); }).join('');
       byId("gallery").innerHTML = galleryHtml(g, g.date || Date.now());
       byId("archive").innerHTML = archiveHtml();
-      byId("battle").innerHTML = battleHtml(g, rows);
-      state.dl = buildDownloads(g, rows);
-      byId("downloads").innerHTML = '<div class="dl">' + state.dl.map(function (it, i) {
-        return '<div class="drow"><span><b>' + esc(it.name) + '</b><br>' + esc(it.desc) + ' · ' + humanSize(it.text) + '</span><button class="dbtn" data-dl="' + i + '">下载</button></div>';
-      }).join('') + '</div>';
+      byId("battle").innerHTML = ordered.slice(5).map(function (d) { return recBlock(d, rows, g.nextIssue); }).join('');
+      byId("downloads").innerHTML = '<a class="dlentry" href="downloads.html"><b>资料下载</b><span>9 个真实文件 · 进入下载页 ›</span></a>';
     } else {
       byId("main").innerHTML = ''; byId("gallery").innerHTML = ''; byId("archive").innerHTML = ''; byId("battle").innerHTML = ''; byId("downloads").innerHTML = '';
     }
