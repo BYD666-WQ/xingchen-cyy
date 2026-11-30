@@ -3,7 +3,7 @@ html,body{margin:0;padding:0}
 body{background:#f2f4f7;color:#20262c;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.55;overflow-x:hidden}
 a{text-decoration:none;color:inherit}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-.app{width:100%;max-width:500px;margin:0 auto;padding:0 14px 84px}
+.app{width:100%;max-width:500px;margin:0 auto;padding:0 8px 84px}
 .top{padding:13px 0 6px;display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;align-items:center;gap:8px}
 .logo{width:38px;height:38px;border-radius:12px;background:#355f80;color:#fff;display:grid;place-items:center;font:900 15px/1 Arial;flex:0 0 38px}
@@ -29,13 +29,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .th b em{font:800 10px/1 sans-serif;font-style:normal;color:#6d7883;margin-left:3px}
 .th p{margin:0;text-align:right;font:700 10px/1.5 Arial;color:#6d7883}
 .th p b{display:block;margin:0;font:800 11px/1.4 sans-serif;color:#20262c}
-.balls{display:flex;justify-content:flex-start;gap:3px;margin:10px 0 8px;align-items:center}
-.bw{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#355f80;color:#fff;font:900 22px/1 Arial;flex:0 0 34px}
-.b.r{background:#bf3b3d}
-.b.g{background:#357b61}
-.b.special{box-shadow:0 0 0 3px #f2dada}
-.z{font:700 10px/1 sans-serif;color:#6d7883;white-space:nowrap}
+.balls{display:flex;justify-content:center;gap:6px;margin:10px 0 8px;align-items:flex-start}
+.bw{display:flex;flex-direction:column;align-items:center;gap:3px;width:46px;flex:0 0 46px;text-align:center}
+.b{width:44px;height:44px;border-radius:4px;display:grid;place-items:center;background:#2f6b96;border:3px solid #17384f;color:#fff;font:900 18px/1 Arial;flex:0 0 44px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.b.r{background:#c0392b;border-color:#7a1f18}
+.b.g{background:#2f7a56;border-color:#1b4c34}
+.b.special{box-shadow:0 0 0 3px #f0cdc4}
+.z{font:900 13px/1.1 sans-serif;color:#17242d;white-space:nowrap;text-align:center;width:100%}
 .plus{font:900 16px/1 Arial;color:#bf3b3d;padding:0 2px;flex:0 0 auto}
 .tf{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #eef2f5;padding-top:7px;font:700 10px/1.4 Arial;color:#6d7883}
 .tf b{color:#bf3b3d}
@@ -47,10 +47,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .sec{display:flex;justify-content:space-between;align-items:flex-end;margin:14px 1px 7px}
 .sec h2{margin:0;font:900 20px/1.2 sans-serif}
 .sec span{font:700 10px/1 Arial;color:#6d7883}
-.block{background:#fff;border:1px solid #e0e5eb;border-radius:12px;margin:0 0 4px;overflow:hidden}
+.block{background:#fff;border:2px solid #cdd8e2;border-radius:12px;margin:0 0 4px;overflow:hidden}
 .bh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid #eef2f5}
-.bh h3{margin:0;font:900 20px/1.2 sans-serif;flex:1;min-width:0}
-.bh span{font:700 10px/1.3 Arial;color:#6d7883;text-align:right}
+.bh h3{margin:0;font:900 20px/1.2 sans-serif;flex:1;min-width:0;color:#1f4f73}
+.bh span{font:800 12px/1.3 Arial;color:#8a5a3a;text-align:right}
 .rec{padding:5px 10px;border-bottom:1px solid #f3f6f8;font:700 15px/1.55 "PingFang SC","Microsoft YaHei",sans-serif;color:#20262c;word-break:break-word}
 .rec .line{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
 .rec .txt{flex:1;min-width:0}
@@ -88,28 +88,29 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hrow:last-child{border-bottom:0}
 .hrow b{color:#bf3b3d;font:800 12px/1.4 Arial}
 .note{text-align:center;font:700 10px/1.6 Arial;color:#6d7883;margin:12px 0 0}
-.nav{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,500px);height:70px;background:#fff;border-top:1px solid #e0e5eb;display:grid;grid-template-columns:repeat(5,1fr)}
-.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#6d7883;font:700 10px/1 sans-serif;min-height:44px}
+.nav{position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0 auto;width:auto;max-width:500px;height:64px;background:#fff;border-top:2px solid #355f80;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#6d7883;font:700 10px/1 sans-serif;min-height:44px}
 .nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
 .nav a.on{color:#355f80}
 .warn{border:1px solid #bf3b3d;color:#bf3b3d;border-radius:10px;padding:6px 10px;font:700 12px/1.5 Arial;margin:8px 0}
 @media(max-width:360px){.app{padding-left:12px;padding-right:12px}.rec{font-size:14px}.b{width:32px;height:32px;font-size:20px}}
 /* 时间轴式：竖排期号 + 节点 */
 .block{position:relative}
-.tl{position:relative;padding:6px 10px 8px 46px}
+.tl{position:relative;padding:6px 12px 8px 42px}
 .tl:before{content:"";position:absolute;left:30px;top:10px;bottom:10px;width:1px;background:#dbe3ea}
-.tl-item{position:relative;padding:3px 0 7px;border-bottom:1px solid #f3f6f8}
+.tl-item{position:relative;padding:5px 0 8px;border-bottom:2px dotted #dbe3ea}
 .tl-item:last-child{border-bottom:0}
 .tl-item:before{content:"";position:absolute;left:-20px;top:9px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #355f80}
 .tl-item.hit:before{border-color:#1f7a4d;background:#eaf6ee}
 .tl-item.miss:before{border-color:#a5302b;background:#fbeeed}
 .tl-item.pend:before{border-color:#a97834;background:#fbf3e6}
-.tl-item .t-issue{position:absolute;left:-46px;top:5px;width:24px;font:900 12px/1.3 Arial;color:#6d7883;text-align:center}
-.tl-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;font:700 15px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:#20262c}
-.t-name{font-weight:900;color:#355f80}
-.t-pick{color:#bf3b3d;font-weight:900}
-.t-res{font-weight:900;color:#20262c}
-.tl-line .badge{font-style:normal;font:900 12px/1.6 Arial;border:1px solid currentColor;padding:0 5px;margin-left:2px}
+.tl-item .t-issue{position:absolute;left:-42px;top:7px;width:26px;font:900 12px/1.3 Arial;color:#6d7883;text-align:center}
+.tl-line{display:flex;align-items:baseline;gap:5px;width:100%;font:700 15px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:#20262c}
+.t-name{font-weight:900;color:#1f4f73}
+.t-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px}
+.t-pick{color:#a32f2b;font-weight:900}
+.t-res{font-weight:900;color:#111;margin-left:auto;white-space:nowrap;text-align:right}
+.tl-line .badge{flex:0 0 auto;font-style:normal;font:900 12px/1.6 Arial;border:2px solid currentColor;padding:0 5px;margin-left:2px}
 .tl-item.hit .badge{color:#1f7a4d;background:#eaf6ee}
 .tl-item.miss .badge{color:#a5302b;background:#fbeeed}
 .tl-item.pend .badge{color:#a97834;background:#fbf3e6}
@@ -126,3 +127,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .dlentry span{font:700 11px/1.4 Arial;color:#6d7883}
 .bh{gap:7px}
 .bh .bic{flex:0 0 26px;width:26px;height:26px;border-radius:8px;background:#e9f0f5;color:#355f80;display:grid;place-items:center;font:900 12px/1 Arial}
+.topnav{display:flex;border:2px solid #355f80;border-radius:10px;overflow:hidden;margin:4px 0 8px;background:#fff}
+.topnav a{flex:1;text-align:center;padding:9px 0;font:800 13px/1.2 "PingFang SC",sans-serif;color:#1f4f73;text-decoration:none;border-right:1px solid #cdd8e2}
+.topnav a:last-child{border-right:0}
+.topnav a.on{background:#355f80;color:#fff}
