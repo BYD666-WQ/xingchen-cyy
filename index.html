@@ -113,10 +113,11 @@
   }
   function defsBattle() {
     return [
-      { id: "sixZodiac", name: "六肖中特", fn: function (rows, i) {
-        if (!prevOf(rows, i)) return null; var zs = topZ(rows, i + 1, 5, 6);
-        return { pick: {zs: zs}, text: "六肖:" + zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
-      } },
+      { id: "sixZodiac", name: "杀热尾宫", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var o = tally(flat(rows, i + 1, 5), function (x) { return x.tail; });
+        var kill = Object.keys(o).map(function (t) { return parseInt(t, 10); }).sort(function (a, b) { return (o[b] || 0) - (o[a] || 0) || a - b; }).slice(0, 2);
+        return { pick: {kill: kill}, text: "杀尾:" + kill.join("/"), judge: function (a) { return kill.indexOf(a.tail) < 0; } };
+      } },,,
       { id: "size", name: "精准大小", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var rec = sizeOf(spOf(p).c);
         return { pick: {size: rec}, text: rec, judge: function (a) { return sizeOf(a.c) === rec; } };
@@ -168,9 +169,10 @@
       { id: "u7", name: "尾肖宫", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var t = spOf(p).tail;
         var zs = ZO.filter(function (z) { var n0 = PM.allNums(0).filter(function (x) { return x.z === z; })[0]; return n0 && (parseInt(n0.c, 10) % 10) === t; });
-        zs = zs.concat(ZO.filter(function (z) { return zs.indexOf(z) < 0; }).slice(0, 4 - Math.min(3, zs.length)));
+        var extra = ZO.filter(function (z) { return zs.indexOf(z) < 0; }).slice(0, 6 - zs.length);
+        zs = zs.concat(extra);
         return { pick: {zs: zs}, text: zs.join(""), judge: function (a) { return zs.indexOf(a.z) >= 0; } };
-      } },
+      } },,
       { id: "u8", name: "平特尾宫", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var t = spOf(p).tail;
         var ts = [t, (t + 1) % 10];
@@ -186,13 +188,10 @@
         var ts = [t, (t + 2) % 10];
         return { pick: {tails: ts}, text: "尾" + ts.join("/"), judge: function (a) { return ts.indexOf(a.tail) >= 0; } };
       } },
-      { id: "m2", name: "二期必开宫", fn: function (rows, i) {
-        if (!rows[i + 1]) return null;
-        var seen = {};
-        for (var k = i + 1; k < Math.min(rows.length, i + 11); k++) { var z = spOf(rows[k]).z; if (!(z in seen)) seen[z] = k - (i + 1); }
-        var miss = ZO.slice().sort(function (a, b) { var va = (a in seen) ? seen[a] : 99, vb = (b in seen) ? seen[b] : 99; return vb - va; }).slice(0, 4);
-        return { pick: {zs: miss}, text: miss.join(""), judge: function (a) { return miss.indexOf(a.z) >= 0; } };
-      } },
+      { id: "m2", name: "绝杀六肖宫", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var kill = leastZ(rows, i + 1, 10, 6);
+        return { pick: {kill: kill}, text: "杀:" + kill.join(""), judge: function (a) { return kill.indexOf(a.z) < 0; } };
+      } },,
       { id: "m3", name: "单双二肖宫", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var rec = PM.isOdd(spOf(p).c) ? "双数" : "单数";
         var odd = rec === "单数"; var pool = ZO.filter(function (z) { var n0 = PM.allNums(0).filter(function (x) { return x.z === z; })[0]; return n0 && (PM.isOdd(n0.c) !== odd); });
@@ -205,7 +204,7 @@
         var p = prevOf(rows, i); if (!p) return null; var rec = PM.isBig(spOf(p).c) ? "小" : "大";
         var big = rec === "大"; var pool = ZO.filter(function (z) { var n0 = PM.allNums(0).filter(function (x) { return x.z === z; })[0]; return n0 && (PM.isBig(n0.c) !== big); });
         var cnt = tally(flat(rows, i + 1, 5), function (x) { return x.z; });
-        var aux = pool.sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0) || ZO.indexOf(a) - ZO.indexOf(b); }).slice(0, 2);
+        var aux = pool.sort(function (a, b) { return (cnt[b] || 0) - (cnt[a] || 0) || ZO.indexOf(a) - ZO.indexOf(b); }).slice(0, 1);
         return { pick: {size: rec, zs: aux}, text: rec + "+" + aux.join(""),
           judge: function (a) { return (PM.isBig(a.c) === big) || aux.indexOf(a.z) >= 0; } };
       } },
@@ -257,9 +256,9 @@
       '</div>';
   }
   /* 覆盖率（号码数）与平特类口径：seven=6正码+特码任一命中即准；kill=7码全避开才算准 */
-  var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 8, fourUnlike: 16, sixZodiac: 24, size: 25, heads: 30, killTable: 16,
-    u1: 16, u2: 16, u3: 39, u4: 15, u5: 32, u6: 20, u7: 16, u8: 10, u9: 28,
-    m1: 10, m2: 16, m3: 33, m4: 32, m5: 13, m6: 16, m7: 15, m8: 24 };
+  var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 8, fourUnlike: 16, sixZodiac: 39, size: 25, heads: 30, killTable: 32,
+    u1: 16, u2: 16, u3: 39, u4: 15, u5: 32, u6: 20, u7: 24, u8: 10, u9: 30,
+    m1: 10, m2: 25, m3: 33, m4: 29, m5: 13, m6: 16, m7: 15, m8: 24 };
   var SEVEN = { idiom: 1, u8: 1, m1: 1 };
   var KILL = {};
   function recOk(def, rec, row) {
