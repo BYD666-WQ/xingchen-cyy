@@ -33,9 +33,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .b{width:44px;height:44px;border-radius:4px;display:grid;place-items:center;background:#2f6b96;border:3px solid #17384f;color:#fff;font:900 18px/1 Arial;flex:0 0 44px;box-shadow:0 1px 0 rgba(0,0,0,.15)}
 .b.r{background:#c0392b;border-color:#7a1f18}
 .b.g{background:#2f7a56;border-color:#1b4c34}
-.b.special{box-shadow:0 0 0 3px #f0cdc4}
+.b.special{width:44px;height:44px;border:2px solid #7a1f18;background:#c0392b;font:900 24px/1 Arial;box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
 .z{font:900 13px/1.1 sans-serif;color:#17242d;white-space:nowrap;text-align:center;width:100%}
-.plus{flex:0 0 18px;width:18px;height:42px;display:flex;align-items:center;justify-content:center;margin:0 6px;font:900 16px/1 Arial;color:#bf3b3d;align-self:flex-start}
+.plus{flex:0 0 auto;width:auto;min-width:14px;height:42px;display:flex;align-items:center;justify-content:center;margin:0 6px;padding:0;font:700 20px/1 Arial;color:#333;align-self:flex-start}
 .tf{display:flex;justify-content:space-between;gap:6px;border-top:1px solid #eef2f5;padding-top:7px;font:700 10px/1.4 Arial;color:#6d7883}
 .tf b{color:#bf3b3d}
 .cd{background:#355f80;color:#fff;border-radius:12px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px}
