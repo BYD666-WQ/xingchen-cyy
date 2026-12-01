@@ -178,9 +178,9 @@
         var ts = [t, (t + 1) % 10];
         return { pick: {tails: ts}, text: "尾" + ts.join("/"), judge: function (a) { return ts.indexOf(a.tail) >= 0; } };
       } },
-      { id: "u9", name: "六肖六码宫", fn: function (rows, i) {
-        if (!rows[i + 1]) return null; var six = topZ(rows, i + 1, 5, 6), nums = topN(rows, i + 1, 5, 6);
-        return { pick: {zs: six, ns: nums}, text: six.join("") + "+" + nums.map(pad).join(" "), judge: function (a) { return six.indexOf(a.z) >= 0 || nums.indexOf(a.n) >= 0; } };
+      { id: "u9", name: "绝杀七肖宫", fn: function (rows, i) {
+        if (!rows[i + 1]) return null; var kill = leastZ(rows, i + 1, 10, 7);
+        return { pick: {kill: kill}, text: "杀:" + kill.join(""), judge: function (a) { return kill.indexOf(a.z) < 0; } };
       } },
       /* ---- 第二批：8 个预测块（s09 独有，与 s03 不重名同规则） ---- */
       { id: "m1", name: "平特尾二宫", fn: function (rows, i) {
@@ -212,9 +212,9 @@
       { id: "m5", name: "邻肖跨尾宫", fn: function (rows, i) {
         var p = prevOf(rows, i); if (!p) return null; var s = spOf(p);
         var idx = ZO.indexOf(s.z), pair = [ZO[(idx + 11) % 12], ZO[(idx + 1) % 12]];
-        var tail = (s.tail + 3) % 10;
-        return { pick: {zs: pair, tail: tail}, text: pair.join("") + "+尾" + tail,
-          judge: function (a) { return pair.indexOf(a.z) >= 0 || a.tail === tail; } };
+        var tail = (s.tail + 3) % 10, tail2 = (s.tail + 7) % 10;
+        return { pick: {zs: pair, tails: [tail, tail2]}, text: pair.join("") + "+尾" + tail + "/" + tail2,
+          judge: function (a) { return pair.indexOf(a.z) >= 0 || a.tail === tail || a.tail === tail2; } };
       } },
       { id: "m6", name: "隔期回补宫", fn: function (rows, i) {
         if (!rows[i + 1] || !rows[i + 2]) return null;
@@ -251,9 +251,9 @@
       '</div>';
   }
   /* 覆盖率（号码数）与平特类口径：seven=6正码+特码任一命中即准；kill=7码全避开才算准 */
-  var KILLSET = { killZodiac: 1, sixZodiac: 1, u3: 1, killTable: 1, m2: 1 };
+  var KILLSET = { killZodiac: 1, sixZodiac: 1, u3: 1, killTable: 1, m2: 1, u9: 1 };
   var COV = { parity: 33, oneZodiac: 15, killZodiac: 29, idiom: 5, fourUnlike: 16, sixZodiac: 39, size: 25, heads: 30, killTable: 32,
-    u1: 16, u2: 16, u3: 39, u4: 15, u5: 32, u6: 20, u7: 24, u8: 10, u9: 30,
+    u1: 16, u2: 16, u3: 39, u4: 15, u5: 32, u6: 20, u7: 24, u8: 10, u9: 20,
     m1: 10, m2: 25, m3: 33, m4: 29, m5: 13, m6: 16, m7: 15, m8: 24 };
   var SEVEN = { idiom: 1, u8: 1, m1: 1 };
   var KILL = {};
@@ -262,6 +262,22 @@
     if (KILL[def.id]) { return ns.every(function (x) { return !!rec.judge(x); }); }
     if (SEVEN[def.id]) { return ns.some(function (x) { return !!rec.judge(x); }); }
     return !!rec.judge(spOf(row));
+  }
+  function covPick(rec) {
+    var p = rec.pick || {}, all = PM.allNums(0), set = {};
+    function add(n) { set[n] = 1; }
+    function addBy(fn) { all.forEach(function (x) { if (fn(x)) add(x.n); }); }
+    if (p.zs) addBy(function (x) { return p.zs.indexOf(x.z) >= 0; });
+    if (p.zodiacs) addBy(function (x) { return p.zodiacs.indexOf(x.z) >= 0; });
+    if (p.parity) { var wantOdd = (p.parity === "单" || p.parity === "单数"); addBy(function (x) { return PM.isOdd(x.c) === wantOdd; }); }
+    if (p.size) { var wantBig = (p.size === "大"); addBy(function (x) { return PM.isBig(x.c) === wantBig; }); }
+    if (p.ns) p.ns.forEach(function (n) { add(n); });
+    if (p.codes) p.codes.forEach(function (n) { add(n); });
+    if (p.tails) addBy(function (x) { return p.tails.indexOf(x.tail) >= 0; });
+    if (p.heads) addBy(function (x) { return p.heads.indexOf(headOf(x.n)) >= 0; });
+    if (p.sums) addBy(function (x) { return p.sums.indexOf(digitSum(x.c)) >= 0; });
+    if (p.hw) addBy(function (x) { return p.hw.indexOf(halfWave(x)) >= 0; });
+    return Object.keys(set).length;
   }
   function recBlock(def, rows, nextIssue) {
     var html = '', pending = def.fn(rows, -1);
@@ -277,7 +293,7 @@
       var r30 = def.fn(rows, j); if (!r30) continue;
       if (recOk(def, r30, rows[j])) s30++; else f30++;
     }
-    var k = COV[def.id] || 0, isKill = !!KILLSET[def.id], is7 = !!SEVEN[def.id]; if (isKill) { k = 49 - k; } var covPct = k / 49, theory = isKill ? (1 - covPct) : (is7 ? (1 - Math.pow(1 - k / 49, 7)) : covPct);
+    var isKill = !!KILLSET[def.id], is7 = !!SEVEN[def.id]; var dyn = (isKill || def.id === "idiom") ? 0 : covPick(rec); var k = isKill ? (49 - (COV[def.id] || 0)) : (dyn || (COV[def.id] || 0)); var covPct = k / 49, theory = isKill ? (1 - covPct) : (is7 ? (1 - Math.pow(1 - k / 49, 7)) : covPct);
     var meta = '覆盖 ' + k + ' 码（' + Math.round(covPct * 100) + '%） · 理论 ' + Math.round(theory * 100) + '% · 近30期 ' + s30 + '准' + f30 + '错';
     return '<section class="block" id="' + def.id + '"><div class="bh"><h3>' + def.name + '</h3><span>' + meta + '</span></div>' + html + '</section>';
   }
