@@ -19,7 +19,91 @@
 @keyframes swap23{0%,42%{transform:none;opacity:1}50%,93%{transform:translateY(-104%);opacity:0}94%{transform:translateY(100%);opacity:0}100%{transform:none;opacity:1}}
 @keyframes glint23{0%,66%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){.s23>a i,.s23>a:after{animation:none}}
-</style></head><body>
+</style><script id="xg-clock-26">
+// Same public clock and per-issue reveal timeline on every New HK board.
+window.XG26=(()=>{
+ const day=86400000,offset=28800000,all=[0,1,2,3,4,5,6]
+ let config={},rule={time:'21:33',days:all},active=null,latest=0,refreshAt=0
+ const int=(v,d,min=1)=>Number.isInteger(+v)&&+v>=min&&+v<=120?+v:d
+ function timeline(issue,start,settings=config){
+  const r=(start<Date.parse(settings.revealUpdatedAt)&&settings.previousReveal)||settings.reveal||{}
+  const lo=int(r.min,8),hi=int(r.max,15),extra=int(r.specialExtra,5,0)
+  let seed=1
+  for(const c of String(Math.floor((start+offset)/day))+'/'+String(+String(issue).slice(-3)))seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0
+  const out=[0]
+  for(let i=1;i<7;i++){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0
+   const gap=r.mode==='random'?Math.min(lo,hi)+Math.floor(seed/4294967296*(Math.abs(hi-lo)+1)):int(r.seconds,10)
+   out.push(out[i-1]+1000*(gap+(i===6?extra:0)))
+  }
+  return out
+ }
+ function apply(cfg){
+  const r=cfg?.drawTimes?.newhk
+  if(!r||!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)||!Array.isArray(r.days)||!r.days.length||!r.days.every(d=>Number.isInteger(d)&&d>=0&&d<7))return
+  config=cfg;rule=r
+ }
+ function windowAt(t=Date.now()){
+  const [h,m]=rule.time.split(':').map(Number)
+  const today=Math.floor((t+offset)/day)*day-offset+(60*h+m)*60000
+  let prev=0,next=0
+  for(let i=-7;i<=7;i++){
+   const at=today+i*day
+   if(!rule.days.includes(new Date(at+offset).getUTCDay()))continue
+   if(at<=t)prev=at
+   else {next=at;break}
+  }
+  return {prev,next}
+ }
+ function count(issue,at){
+  if(!Number.isFinite(at)||at<=0)return 7
+  const now=Date.now()
+  if(now<at)return 0
+  latest=Math.max(latest,at)
+  if(now-at>840000)return 7
+  if(!active||active.at!==at){
+   if(active&&active.at>at)return 7
+   active={at,tl:timeline(issue,at),seen:0}
+  }
+  active.seen=active.tl.filter(x=>now>=at+x).length
+  return active.seen
+ }
+ function feed(md){
+  const r=md?.history?.find(h=>h?.nums?.length===7&&h.publishedAt&&h.visibleFrom)
+  if(!r)return 7
+  return count(r.issue,Math.max(Date.parse(r.publishedAt),Date.parse(r.visibleFrom)))
+ }
+ function view(nums,n){
+  return n===7?nums:nums.map((x,i)=>i<n?x:{c:'?',z:'?',color:'—',wuxing:'—'})
+ }
+ function watch(paint,load){
+  function tick(){
+   if(document.hidden)return
+   const t=Date.now(),{prev}=windowAt(t)
+   if(active&&active.seen<7&&t>=active.at+active.tl[active.seen]){
+    active.seen=active.tl.filter(x=>t>=active.at+x).length
+    paint()
+   }
+   if(t>=refreshAt&&latest<prev&&t-prev<180000){
+    refreshAt=t+(t-prev<60000?1800:6000)
+    Promise.resolve(load()).catch(()=>{})
+   }
+  }
+  setInterval(tick,250)
+  document.addEventListener('visibilitychange',tick)
+ }
+ async function read(){
+  try{
+   const r=await fetch('https://789012.com/data/site-config.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(5000)})
+   if(r.ok)apply(await r.json())
+  }catch{}
+  return {...config,drawTimes:{...config.drawTimes,newhk:rule},newhkCountdownTime:rule.time}
+ }
+ return {apply,read,count,view,timeline,watch,windowAt,feed,get rule(){return rule}}
+})()
+
+
+</script></head><body>
 <div class="app" id="top">
 <header class="top">
   <a class="brand" href="#top"><span class="logo">应</span><span><b>彩应用</b><small>CY · 应用厅 / 开奖资料</small></span></a>
@@ -353,14 +437,18 @@
     document.body.dataset.issue = g && g.issue != null ? String(g.issue) : "";
     if (!g || !g.ready) return '<div class="ticket"><div class="th"><div><small>本期开奖</small><b>—<em>期</em></b></div><p>数据读取中</p></div></div>';
     var sp = g.special || {};
+    if(state.active==='newhk'){
+     const ns=XG26.view(g.nums,XG26.feed(state.manual))
+     g={...g,nums:ns,time:XG26.rule.time,days:XG26.rule.days};sp=ns[6]
+    }
     var balls = g.nums.slice(0, 6).map(function (x) { return '<div class="bw"><span class="b ' + col(x.color) + '">' + esc(x.c) + '</span><span class="z">' + esc(x.z) + '</span></div>'; }).join('') +
       '<span class="plus">+</span>' +
       '<div class="bw"><span class="b ' + col(sp.color) + ' special">' + esc(sp.c) + '</span><span class="z">' + esc(sp.z) + '</span></div>';
     return '<section class="ticket"><div class="th"><div><small>本期开奖 / ' + esc(game.name) + '</small><b>' + esc(PM.shortIssue(g.issue)) + '<em>期</em></b></div>' +
-      '<p><b>' + esc(g.date ? PM.fmtDate(g.date) : "最新一期") + '</b>' + esc(g.time) + ' 已开奖</p></div>' +
+      '<p><b>' + esc(g.date ? PM.fmtDate(g.date) : "最新一期") + '</b>' + esc(g.time) + (sp.c==='?'?' 开奖中':' 已开奖')+'</p></div>' +
       '<div class="balls">' + balls + '</div>' +
       '<div class="tf"><span>特码 <b>' + esc(sp.c) + ' · ' + esc(sp.z) + '</b></span><span>' + esc(sp.color) + '波 · ' + esc(sp.wuxing) + '行</span><span>NO. ' + esc(PM.shortIssue(g.issue)) + '-' + esc(sp.c) + '</span></div>' +
-      '</section><div class="cd"><div><small>下期开奖 / ' + esc(PM.shortIssue(g.nextIssue)) + '</small><b>下一期开奖倒计时 · ' + esc(g.time) + '</b></div><div class="t" id="cdTime">' + PM.fmtLeft(PM.nextDraw(g.time, g.days).getTime() - Date.now()) + '</div></div>';
+      '</section><div class="cd"><div><small>下期开奖 / ' + esc(PM.shortIssue(g.nextIssue)) + '</small><b>下一期开奖倒计时 · ' + esc(g.time) + '</b></div><div class="t" id="cdTime">' + PM.fmtLeft((state.active==='newhk'?XG26.windowAt().next:PM.nextDraw(g.time, g.days).getTime()) - Date.now()) + '</div></div>';
   }
   function historyHtml() {
     var rows = hist(16).map(function (r) {
@@ -398,9 +486,9 @@
   function load() {
     return Promise.all([
       PM.fetchFile("manual-draw.json").catch(function () { return null; }),
-      PM.fetchFile("draw.json").catch(function () { return null; })
+      PM.fetchFile("draw.json").catch(function () { return null; }),XG26.read()
     ]).then(function (a) {
-      state.manual = a[0]; state.draw = a[1]; state.lastLoad = Date.now();
+      state.manual = a[0]; if(a[0])a[0].dailyTime=XG26.rule.time; state.draw = a[1]; state.lastLoad = Date.now();
       state.error = (!a[0] && !a[1]) ? "数据源暂时不可用，30 秒后自动重试；有缓存时优先显示缓存" : "";
       render();
     });
@@ -413,7 +501,7 @@
   function tick() {
     var g = current(); if (!g) return;
     var el = byId("cdTime");
-    if (el) el.textContent = PM.fmtLeft(PM.nextDraw(g.time, g.days).getTime() - Date.now());
+    if (el) el.textContent = PM.fmtLeft((state.active==='newhk'?XG26.windowAt().next:PM.nextDraw(g.time, g.days).getTime()) - Date.now());
   }
   document.addEventListener("click", function (e) {
     var t = e.target.closest ? e.target.closest("[data-g]") : null;
@@ -423,7 +511,7 @@
   try { var saved = localStorage.getItem(ACTIVE_KEY); if (saved && G.some(function (g) { return g.id === saved; })) state.active = saved; } catch (e) {}
   render(); load();
   setInterval(function () { if (!document.hidden) load(); }, PM.STALE_MS);
-  setInterval(tick, 1000);
+  XG26.watch(()=>{if(state.active==='newhk')byId("hero").innerHTML=heroHtml()},load);setInterval(tick, 1000);
 })();
 </script>
 <script>document.querySelector('main > #hero')?.insertAdjacentHTML('afterend',"<aside class=\"s23\" aria-label=\"广告 · 站点推荐\"><a class=\"spot3\" style=\"--lo:#710009;--hi:#d11e09;--bg:#420309;--art:0%;--wait:-4.5s\" href=\"https://cbw.789012.com/\" rel=\"sponsored noopener\" aria-label=\"广告 · 彩霸王 cbw.789012.com\"><div><b>cbw<small>.789012.com</small></b><em>资料专栏</em></div><strong>彩霸王</strong></a><a class=\"spot0\" style=\"--lo:#2c084d;--hi:#7f30a3;--bg:#1f093b;--art:50%;--wait:-5.5s\" href=\"https://95zz.789012.com/\" rel=\"sponsored noopener\" aria-label=\"广告 · 95至尊 95zz.789012.com\"><strong>95至尊</strong><div><b>95zz<small>.789012.com</small></b><span><i>五肖五码</i><i>号码图鉴</i></span></div></a><a class=\"spot1\" style=\"--lo:#032345;--hi:#017686;--bg:#061c34;--art:100%;--wait:-6.5s\" href=\"https://xxg.789012.com/\" rel=\"sponsored noopener\" aria-label=\"广告 · 新香港论坛 xxg.789012.com\"><div><strong>新香港论坛</strong><span><i>论坛图库</i><i>规律走势</i></span></div><b>xxg<small>.789012.com</small></b></a></aside>")</script></body></html>
